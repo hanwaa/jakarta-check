@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jakarta Check!
 
-## Getting Started
+A digital-literacy platform that helps people stop, check and think before they share. Learn how hoaxes work, practise spotting them, and fact-check claims yourself, including AI-generated images, video and deepfakes.
 
-First, run the development server:
+**Live:** [jakarta-check.vercel.app](https://jakarta-check.vercel.app)
+
+![Jakarta Check! home page](docs/screenshot.webp)
+
+The interface is in Indonesian.
+
+## Features
+
+- **Antihoax Academy** (`/academy`): four levels of short lessons
+  1. Getting to know hoaxes: misinformation, disinformation, malinformation and FIMI
+  2. Why we get fooled: the psychological tricks behind believing without thinking
+  3. Become a fact checker: practical skills to verify information yourself
+  4. Recognising AI and deepfakes: images, video, audio and text
+- **Quizzes** (`/quiz`) in four modes: *Hoax or Fact?*, *Find the Red Flag*, *Source Battle* and *Spot the Hoax*.
+- **Digital Detective** (`/detective`): investigation cases where you follow the clues to expose a fake story.
+- **Fact-check flow** (`/cek-fakta`): a guided, step-by-step check for any claim you come across.
+- **Challenge** (`/challenge`): five quick questions to test your instinct for fact versus hoax, with a score you can share.
+- **Toolkit** (`/toolkit`): curated tools for reverse image search, AI and deepfake detection, fact-check databases, and forensics and metadata.
+- **Progress** (`/progress`): XP and badges such as *Source Hunter*, *AI Spotter* and *Hoax Buster*.
+
+Personal progress is stored in the browser (`localStorage`), so no account is needed. The site also shows anonymous, site-wide counters (learners, checks, challengers) through a small API backed by Postgres.
+
+## Tech stack
+
+- Next.js 16 (App Router) and React 19
+- TypeScript
+- Tailwind CSS 4
+- Neon serverless Postgres for the global counters (optional)
+- Vercel Analytics
+- Deployed on Vercel
+
+## Getting started
+
+Requires Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/hanwaa/jakarta-check.git
+cd jakarta-check
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [Jakarta Check](http://jakarta-check.vercela.app) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Global counters (optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The counters need a Postgres database. Create `.env.local` with a Neon (or any Postgres) connection string:
 
-## Learn More
+```bash
+DATABASE_URL=postgres://user:password@host/dbname
+```
 
-To learn more about Next.js, take a look at the following resources:
+The table is created automatically on first use. Without `DATABASE_URL` everything else still works: `/api/stats` answers `503` and the counters fall back to this browser's own activity.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+src/
+├ app/              routes: academy, quiz, detective, cek-fakta, challenge, toolkit, progress
+│ └ api/stats/      global counters (GET to read, POST to record, rate limited)
+├ components/       quiz, case and challenge runners, fact-check flow, UI pieces
+└ lib/
+  ├ content/        all lessons, quizzes, cases and toolkit entries
+  ├ store.ts        local progress, XP and badges
+  └ db.ts           Postgres access for the counters
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Lessons, quizzes and cases live as plain data in `src/lib/content/`, so adding a new one does not need any component changes.
